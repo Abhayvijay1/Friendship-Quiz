@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>How Well Do You Know Me?</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, #10051f, #261044, #090912);
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 650px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    color: #ff70c8;
+    font-size: 32px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #c5b8d9;
+    margin-bottom: 30px;
+}
+
+.question {
+    background: #211333;
+    border: 1px solid #57336e;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.question h3 {
+    margin-top: 0;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 9px;
+    border: 1px solid #75518c;
+    background: #332047;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: #513069;
+}
+
+.option.selected {
+    background: #a23baf;
+    border-color: #ff9df0;
+}
+
+#submit {
+    display: none;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #ff5cb8;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+#result {
+    display: none;
+    text-align: center;
+    background: #211333;
+    padding: 25px;
+    border-radius: 15px;
+    margin-top: 25px;
+}
+
+#result img {
+    width: 100%;
+    max-width: 350px;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+
+.restart {
+    margin-top: 20px;
+    background: #a23baf;
+    color: white;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>How Well Do You Know Me? ❤️</h1>
+
+<p class="subtitle">
+Let's see whether you're actually my friend!
+</p>
+
+<div id="quiz"></div>
+
+<button id="submit" onclick="submitQuiz()">
+SUBMIT ANSWERS 🚀
+</button>
+
+<div id="result">
+    <h2 id="resultTitle"></h2>
+    <p id="resultMessage"></p>
+    <img id="resultImage" src="" alt="Friendship photo">
+    <br>
+    <button class="restart" onclick="restartQuiz()">
+        Try Again
+    </button>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+    {
+        question: "How we met?",
+        options: [
+            "You come to my room with your whole family",
+            "Badminton court",
+            "Model school",
+            "3rd row of class"
+        ]
+    },
+
+    {
+        question: "Why you hate me?",
+        options: [
+            "No I'm not hate you",
+            "Coz I'm galeech",
+            "Pogaaaaaa",
+            "Ghatiya Insaan hu me isliye"
+        ]
+    },
+
+    {
+        question: "Who are you?",
+        options: [
+            "I am Bhondu",
+            "I am Gorilla 🦍",
+            "Taabur hee hu me to",
+            "Hath ki safaai"
+        ]
+    },
+
+    {
+        question: "What kalesh between us?",
+        options: [
+            "Petrol",
+            "I'm too smart",
+            "Time na h tere paas",
+            "No kalesh yehhhhh"
+        ]
+    }
+];
+
+// Correct answer sequences
+
+const friends = {
+    "0,3,0,1": {
+        name: "SHAURYA ❤️",
+        image: "shaurya.jpeg"
+    },
+
+    "1,0,2,3": {
+        name: "YASH ❤️",
+        image: "yash.jpeg"
+    },
+
+    "3,1,3,0": {
+        name: "RAGHAV ❤️",
+        image: "raghav.jpeg"
+    },
+
+    "2,2,1,2": {
+        name: "KARAN ❤️",
+        image: "karan.jpeg"
+    }
+};
+
+let answers = {};
+
+function loadQuiz() {
+
+    const quiz = document.getElementById("quiz");
+
+    quiz.innerHTML = "";
+
+    questions.forEach((q, questionIndex) => {
+
+        let html = `
+            <div class="question">
+                <h3>Q${questionIndex + 1}. ${q.question}</h3>
+        `;
+
+        q.options.forEach((option, optionIndex) => {
+
+            html += `
+                <button
+                    class="option"
+                    id="q${questionIndex}o${optionIndex}"
+                    onclick="selectAnswer(${questionIndex}, ${optionIndex})">
+
+                    ${String.fromCharCode(65 + optionIndex)}.
+                    ${option}
+
+                </button>
+            `;
+
+        });
+
+        html += `</div>`;
+
+        quiz.innerHTML += html;
+
+    });
+
+}
+
+function selectAnswer(questionIndex, optionIndex) {
+
+    answers[questionIndex] = optionIndex;
+
+    questions[questionIndex].options.forEach((_, i) => {
+
+        document
+            .getElementById(`q${questionIndex}o${i}`)
+            .classList.remove("selected");
+
+    });
+
+    document
+        .getElementById(`q${questionIndex}o${optionIndex}`)
+        .classList.add("selected");
+
+    // Show submit only after all questions are answered
+
+    if (Object.keys(answers).length === 4) {
+        document.getElementById("submit").style.display = "block";
+    }
+
+}
+
+function submitQuiz() {
+
+    if (Object.keys(answers).length !== 4) {
+        alert("Answer all four questions first!");
+        return;
+    }
+
+    const sequence = [
+        answers[0],
+        answers[1],
+        answers[2],
+        answers[3]
+    ].join(",");
+
+    const friend = friends[sequence];
+
+    const title = document.getElementById("resultTitle");
+    const message = document.getElementById("resultMessage");
+    const image = document.getElementById("resultImage");
+
+    if (friend) {
+
+        title.innerText = "IT'S " + friend.name;
+
+        message.innerText =
+            "Congratulations! You actually know me. 😂❤️";
+
+        image.src = friend.image;
+
+        image.onerror = function() {
+            this.alt = "Photo missing. Check the image filename.";
+        };
+
+    } else {
+
+        title.innerText = "MYSTERY PERSON 👽";
+
+        message.innerText =
+            "Bro, who even are you? You don't know me! 😂";
+
+        image.src = "mystery.jpeg";
+
+        image.onerror = function() {
+            this.style.display = "none";
+        };
+
+    }
+
+    document.getElementById("quiz").style.display = "none";
+    document.getElementById("submit").style.display = "none";
+    document.getElementById("result").style.display = "block";
+
+}
+
+function restartQuiz() {
+
+    answers = {};
+
+    document.getElementById("quiz").style.display = "block";
+    document.getElementById("result").style.display = "none";
+
+    loadQuiz();
+
+}
+
+loadQuiz();
+
+</script>
+
+</body>
+</html>
